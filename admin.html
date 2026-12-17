@@ -109,6 +109,11 @@
       ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
 
+  function directUrl(url) {
+    const m = String(url).match(/\/file\/d\/([^/]+)/);
+    return m ? 'https://drive.google.com/uc?export=download&id=' + m[1] : url;
+  }
+
   function render(items) {
     const list = document.getElementById('list');
     const count = document.getElementById('countMemuat');
@@ -118,8 +123,8 @@
       return;
     }
     list.innerHTML = items.map((d, i) => {
-      const audio1 = d.audioKesan ? '<div class="label-sm">Audio Kesan</div><audio controls src="' + esc(d.audioKesan) + '"></audio>' : '';
-      const audio2 = d.audioSaran ? '<div class="label-sm">Audio Saran</div><audio controls src="' + esc(d.audioSaran) + '"></audio>' : '';
+      const audio1 = d.audioKesan ? '<div class="label-sm">Audio Kesan</div><audio controls preload="none" src="' + esc(directUrl(d.audioKesan)) + '"></audio>' : '';
+      const audio2 = d.audioSaran ? '<div class="label-sm">Audio Saran</div><audio controls preload="none" src="' + esc(directUrl(d.audioSaran)) + '"></audio>' : '';
       return '<div class="item">' +
         '<div class="item-top"><div><div class="nama">' + (i + 1) + '. ' + esc(d.namaMurid) + '</div>' +
         '<div class="ortu">Orang Tua: ' + esc(d.namaOrtu) + '</div></div>' +
