@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Formulir Refleksi Semester</title>
+<title>Beranda - Formulir Refleksi Semester</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -13,294 +13,100 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 20px;
+    padding: 24px;
   }
   .card {
     background: #fff;
     width: 100%;
-    max-width: 640px;
+    max-width: 720px;
     border-radius: 16px;
     padding: 32px;
     box-shadow: 0 20px 50px rgba(0,0,0,.25);
   }
   h1 { font-size: 22px; color: #1e293b; text-align: center; margin-bottom: 4px; }
   .subtitle { text-align: center; color: #64748b; font-size: 14px; margin-bottom: 24px; }
-  label { display: block; font-weight: 600; color: #334155; margin: 16px 0 6px; font-size: 14px; }
-  input[type="text"], textarea {
-    width: 100%;
-    border: 1.5px solid #cbd5e1;
-    border-radius: 10px;
-    padding: 12px 14px;
-    font-size: 15px;
-    font-family: inherit;
-    outline: none;
-    transition: border .2s, box-shadow .2s;
+  .section-title { font-size: 15px; font-weight: 700; color: #334155; margin-bottom: 14px; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 14px;
   }
-  input[type="text"]:focus, textarea:focus {
-    border-color: #4f46e5;
-    box-shadow: 0 0 0 3px rgba(79,70,229,.15);
-  }
-  textarea { resize: vertical; min-height: 110px; background: #f8fafc; }
-  textarea.recording { border-color: #ef4444; background: #fff5f5; }
-  .mic-row { display: flex; gap: 10px; align-items: center; margin-top: 8px; flex-wrap: wrap; }
-  .mic-btn {
-    display: inline-flex;
+  .kelas {
+    display: flex;
+    flex-direction: column;
     align-items: center;
+    justify-content: center;
     gap: 8px;
+    padding: 22px 10px;
     border: none;
-    border-radius: 999px;
-    padding: 10px 20px;
-    font-size: 14px;
-    font-weight: 600;
+    border-radius: 14px;
+    background: linear-gradient(160deg, #eef2ff, #e0f2fe);
     cursor: pointer;
-    color: #fff;
+    text-decoration: none;
+    transition: transform .15s, box-shadow .15s;
+    box-shadow: 0 2px 8px rgba(79,70,229,.12);
+  }
+  .kelas:hover { transform: translateY(-4px); box-shadow: 0 10px 22px rgba(79,70,229,.25); }
+  .kelas:active { transform: scale(.97); }
+  .icon {
+    width: 54px; height: 54px;
+    border-radius: 50%;
     background: #4f46e5;
-    transition: background .2s, transform .1s;
-  }
-  .mic-btn:active { transform: scale(.97); }
-  .mic-btn.stop { background: #ef4444; }
-  .mic-btn:disabled { background: #94a3b8; cursor: not-allowed; }
-  .status { font-size: 13px; color: #64748b; }
-  .status.live { color: #ef4444; font-weight: 600; }
-  .dot {
-    width: 10px; height: 10px; border-radius: 50%;
-    background: #ef4444; display: inline-block;
-    animation: blink 1s infinite; margin-right: 4px;
-  }
-  @keyframes blink { 50% { opacity: .2; } }
-  .hint { font-size: 12px; color: #94a3b8; margin-top: 6px; }
-  .submit {
-    width: 100%;
-    margin-top: 26px;
-    border: none;
-    border-radius: 10px;
-    padding: 15px;
-    font-size: 16px;
-    font-weight: 700;
     color: #fff;
-    background: #10b981;
-    cursor: pointer;
-    transition: background .2s, transform .1s;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; font-weight: 700;
   }
-  .submit:hover { background: #059669; }
-  .submit:active { transform: scale(.99); }
-  .error { color: #dc2626; font-size: 13px; margin-top: 8px; min-height: 18px; }
-  .unsupported { background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c;
-    padding: 12px; border-radius: 10px; font-size: 13px; margin-bottom: 16px; display: none; }
+  .kelas:nth-child(2n) .icon { background: #0ea5e9; }
+  .kelas:nth-child(3n) .icon { background: #10b981; }
+  .kelas:nth-child(5n) .icon { background: #f59e0b; }
+  .nama-kelas { font-size: 16px; font-weight: 700; color: #1e293b; }
+  .footer { text-align: center; color: #94a3b8; font-size: 12px; margin-top: 22px; }
 </style>
 </head>
 <body>
 
 <div class="card">
   <h1>Formulir Refleksi Semester</h1>
-  <p class="subtitle">Isi identitas, lalu tekan tombol mikrofon untuk menyampaikan kesan &amp; saran</p>
+  <p class="subtitle">Pilih kelas Anda untuk mengisi kesan, kritik &amp; saran</p>
 
-  <div class="unsupported" id="unsupported">
-    Browser Anda tidak mendukung fitur pengenal suara. Gunakan Google Chrome atau Microsoft Edge terbaru.
+  <div class="section-title">Kelas 1</div>
+  <div class="grid">
+    <a class="kelas" href="form.html?kelas=1A"><span class="icon">1A</span><span class="nama-kelas">Kelas 1A</span></a>
+    <a class="kelas" href="form.html?kelas=1B"><span class="icon">1B</span><span class="nama-kelas">Kelas 1B</span></a>
   </div>
 
-  <form id="refleksiForm" novalidate>
-    <label for="namaMurid">Nama Murid</label>
-    <input type="text" id="namaMurid" name="namaMurid" placeholder="Masukkan nama murid" required>
+  <div class="section-title" style="margin-top:18px">Kelas 2</div>
+  <div class="grid">
+    <a class="kelas" href="form.html?kelas=2A"><span class="icon">2A</span><span class="nama-kelas">Kelas 2A</span></a>
+    <a class="kelas" href="form.html?kelas=2B"><span class="icon">2B</span><span class="nama-kelas">Kelas 2B</span></a>
+  </div>
 
-    <label for="namaOrtu">Nama Orang Tua</label>
-    <input type="text" id="namaOrtu" name="namaOrtu" placeholder="Masukkan nama orang tua" required>
+  <div class="section-title" style="margin-top:18px">Kelas 3</div>
+  <div class="grid">
+    <a class="kelas" href="form.html?kelas=3A"><span class="icon">3A</span><span class="nama-kelas">Kelas 3A</span></a>
+    <a class="kelas" href="form.html?kelas=3B"><span class="icon">3B</span><span class="nama-kelas">Kelas 3B</span></a>
+  </div>
 
-    <label for="kesan">Kesan Pembelajaran selama 1 Semester</label>
-    <textarea id="kesan" name="kesan" placeholder="Hasil ucapan Anda akan tertulis otomatis di sini..." required></textarea>
-    <div class="mic-row">
-      <button type="button" class="mic-btn" id="micKesan">
-        <span id="micIconKesan">🎤</span> <span id="micLabelKesan">Mulai Bicara</span>
-      </button>
-      <span class="status" id="statusKesan">Mikrofon nonaktif</span>
-    </div>
-    <p class="hint">Tekan tombol untuk mulai merekam suara, tekan lagi (Stop) untuk berhenti.</p>
+  <div class="section-title" style="margin-top:18px">Kelas 4</div>
+  <div class="grid">
+    <a class="kelas" href="form.html?kelas=4A"><span class="icon">4A</span><span class="nama-kelas">Kelas 4A</span></a>
+    <a class="kelas" href="form.html?kelas=4B"><span class="icon">4B</span><span class="nama-kelas">Kelas 4B</span></a>
+  </div>
 
-    <label for="saran">Kritik dan Saran selama 1 Semester</label>
-    <textarea id="saran" name="saran" placeholder="Hasil ucapan Anda akan tertulis otomatis di sini..." required></textarea>
-    <div class="mic-row">
-      <button type="button" class="mic-btn" id="micSaran">
-        <span id="micIconSaran">🎤</span> <span id="micLabelSaran">Mulai Bicara</span>
-      </button>
-      <span class="status" id="statusSaran">Mikrofon nonaktif</span>
-    </div>
-    <p class="hint">Tekan tombol untuk mulai merekam suara, tekan lagi (Stop) untuk berhenti.</p>
+  <div class="section-title" style="margin-top:18px">Kelas 5</div>
+  <div class="grid">
+    <a class="kelas" href="form.html?kelas=5A"><span class="icon">5A</span><span class="nama-kelas">Kelas 5A</span></a>
+    <a class="kelas" href="form.html?kelas=5B"><span class="icon">5B</span><span class="nama-kelas">Kelas 5B</span></a>
+  </div>
 
-    <div class="error" id="errorMsg"></div>
-    <button type="submit" class="submit">Kirim</button>
-  </form>
+  <div class="section-title" style="margin-top:18px">Kelas 6</div>
+  <div class="grid">
+    <a class="kelas" href="form.html?kelas=6A"><span class="icon">6A</span><span class="nama-kelas">Kelas 6A</span></a>
+    <a class="kelas" href="form.html?kelas=6B"><span class="icon">6B</span><span class="nama-kelas">Kelas 6B</span></a>
+  </div>
+
+  <p class="footer">Data refleksi tersimpan di Google Spreadsheet admin</p>
 </div>
 
-<script>
-(function () {
-  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  const supported = !!SpeechRecognition;
-
-  if (!supported) {
-    document.getElementById('unsupported').style.display = 'block';
-  }
-
-  const fields = {
-    kesan: {
-      rec: null, base: '', listening: false,
-      textarea: document.getElementById('kesan'),
-      btn: document.getElementById('micKesan'),
-      icon: document.getElementById('micIconKesan'),
-      label: document.getElementById('micLabelKesan'),
-      status: document.getElementById('statusKesan')
-    },
-    saran: {
-      rec: null, base: '', listening: false,
-      textarea: document.getElementById('saran'),
-      btn: document.getElementById('micSaran'),
-      icon: document.getElementById('micIconSaran'),
-      label: document.getElementById('micLabelSaran'),
-      status: document.getElementById('statusSaran')
-    }
-  };
-
-  let activeKey = null;
-
-  function stopAll() {
-    Object.keys(fields).forEach(k => {
-      if (fields[k].listening && fields[k].rec) fields[k].rec.stop();
-    });
-  }
-
-  function makeRecorder(key) {
-    const f = fields[key];
-    const rec = new SpeechRecognition();
-    rec.lang = 'id-ID';
-    rec.continuous = true;
-    rec.interimResults = true;
-
-    rec.onstart = () => {
-      f.listening = true;
-      f.base = f.textarea.value.trim();
-      if (f.base) f.base += ' ';
-      f.textarea.classList.add('recording');
-      f.btn.classList.add('stop');
-      f.icon.textContent = '⏹';
-      f.label.textContent = 'Stop';
-      f.status.innerHTML = '<span class="dot"></span> Sedang mendengarkan...';
-      f.status.classList.add('live');
-      document.getElementById('errorMsg').textContent = '';
-    };
-
-    rec.onresult = (e) => {
-      let interim = '';
-      let finalText = '';
-      for (let i = e.resultIndex; i < e.results.length; i++) {
-        const t = e.results[i][0].transcript;
-        if (e.results[i].isFinal) finalText += t;
-        else interim += t;
-      }
-      if (finalText) f.base += finalText.trim() + ' ';
-      f.textarea.value = (f.base + interim).replace(/\s+/g, ' ').trimStart();
-      f.textarea.scrollTop = f.textarea.scrollHeight;
-    };
-
-    rec.onerror = (e) => {
-      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
-        document.getElementById('errorMsg').textContent = 'Akses mikrofon ditolak. Izinkan mikrofon di pengaturan browser.';
-        cleanup();
-      } else if (e.error === 'no-speech') {
-        f.status.textContent = 'Tidak ada suara terdeteksi, coba bicara lagi...';
-      } else if (e.error !== 'aborted') {
-        document.getElementById('errorMsg').textContent = 'Terjadi kesalahan: ' + e.error;
-        cleanup();
-      } else {
-        cleanup();
-      }
-    };
-
-    rec.onend = () => {
-      if (f.listening) {
-        // berhenti manual / microfon ditutup
-        cleanup();
-      }
-    };
-
-    function cleanup() {
-      f.listening = false;
-      f.textarea.classList.remove('recording');
-      f.btn.classList.remove('stop');
-      f.icon.textContent = '🎤';
-      f.label.textContent = 'Mulai Bicara';
-      f.status.textContent = 'Mikrofon nonaktif (teks sudah tertulis)';
-      f.status.classList.remove('live');
-      if (activeKey === key) activeKey = null;
-    }
-
-    return rec;
-  }
-
-  Object.keys(fields).forEach(key => {
-    const f = fields[key];
-    if (supported) f.rec = makeRecorder(key);
-
-    f.btn.addEventListener('click', () => {
-      if (!supported) {
-        document.getElementById('errorMsg').textContent = 'Browser tidak mendukung fitur suara.';
-        return;
-      }
-      if (f.listening) {
-        f.rec.stop();      // menutup mikrofon -> teks hasil ucapan tetap tersimpan
-      } else {
-        stopAll();         // hanya satu mikrofon aktif pada satu waktu
-        activeKey = key;
-        try {
-          f.rec.start();
-        } catch (err) {
-          document.getElementById('errorMsg').textContent = 'Gagal memulai mikrofon, coba lagi.';
-        }
-      }
-    });
-  });
-
-  document.getElementById('refleksiForm').addEventListener('submit', function (e) {
-    e.preventDefault();
-    stopAll();
-
-    const namaMurid = document.getElementById('namaMurid').value.trim();
-    const namaOrtu = document.getElementById('namaOrtu').value.trim();
-    const kesan = fields.kesan.textarea.value.trim();
-    const saran = fields.saran.textarea.value.trim();
-    const err = document.getElementById('errorMsg');
-
-    if (!namaMurid) { err.textContent = 'Nama Murid wajib diisi.'; document.getElementById('namaMurid').focus(); return; }
-    if (!namaOrtu) { err.textContent = 'Nama Orang Tua wajib diisi.'; document.getElementById('namaOrtu').focus(); return; }
-    if (!kesan) { err.textContent = 'Kesan Pembelajaran belum diisi (bicara menggunakan mikrofon).'; fields.kesan.textarea.focus(); return; }
-    if (!saran) { err.textContent = 'Kritik dan Saran belum diisi (bicara menggunakan mikrofon).'; fields.saran.textarea.focus(); return; }
-
-    err.textContent = '';
-    const btn = this.querySelector('.submit');
-    const data = { namaMurid, namaOrtu, kesan, saran, waktu: new Date().toISOString() };
-    btn.disabled = true;
-    btn.textContent = 'Mengirim...';
-
-    fetch('https://script.google.com/macros/s/AKfycbyksSR-JbMH0HMPrvCYFvnW4iBOwBo81QexU7re8taaZS1iW15L6OKfumth_6S7OkD-/exec', {
-      method: 'POST',
-      body: JSON.stringify(data),
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' }
-    })
-      .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-      .then(res => {
-        if (res.status !== 'ok') throw new Error('Gagal');
-        alert('Terima kasih, ' + namaMurid + '! Refleksi Anda berhasil dikirim.');
-        document.getElementById('refleksiForm').reset();
-        fields.kesan.textarea.value = '';
-        fields.saran.textarea.value = '';
-      })
-      .catch(() => {
-        err.textContent = 'Gagal mengirim data. Periksa koneksi internet lalu coba lagi.';
-      })
-      .finally(() => {
-        btn.disabled = false;
-        btn.textContent = 'Kirim';
-      });
-  });
-})();
-</script>
 </body>
 </html>

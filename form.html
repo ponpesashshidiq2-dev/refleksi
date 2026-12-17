@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Formulir Refleksi - <span id="titleKelas"></span></title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: linear-gradient(135deg, #4f46e5, #0ea5e9);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .card {
+    background: #fff;
+    width: 100%;
+    max-width: 640px;
+    border-radius: 16px;
+    padding: 32px;
+    box-shadow: 0 20px 50px rgba(0,0,0,.25);
+  }
+  .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .back {
+    color: #4f46e5; text-decoration: none; font-size: 14px; font-weight: 600;
+    padding: 6px 12px; border-radius: 8px; background: #eef2ff;
+  }
+  .back:hover { background: #e0e7ff; }
+  .badge {
+    background: #4f46e5; color: #fff; font-weight: 700; font-size: 14px;
+    padding: 7px 16px; border-radius: 999px;
+  }
+  h1 { font-size: 22px; color: #1e293b; text-align: center; margin-bottom: 4px; }
+  .subtitle { text-align: center; color: #64748b; font-size: 14px; margin-bottom: 24px; }
+  label { display: block; font-weight: 600; color: #334155; margin: 16px 0 6px; font-size: 14px; }
+  input[type="text"], textarea {
+    width: 100%;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 15px;
+    font-family: inherit;
+    outline: none;
+    transition: border .2s, box-shadow .2s;
+  }
+  input[type="text"]:focus, textarea:focus {
+    border-color: #4f46e5;
+    box-shadow: 0 0 0 3px rgba(79,70,229,.15);
+  }
+  textarea { resize: vertical; min-height: 110px; background: #f8fafc; }
+  textarea.recording { border-color: #ef4444; background: #fff5f5; }
+  .mic-row { display: flex; gap: 10px; align-items: center; margin-top: 8px; flex-wrap: wrap; }
+  .mic-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: none;
+    border-radius: 999px;
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    color: #fff;
+    background: #4f46e5;
+    transition: background .2s, transform .1s;
+  }
+  .mic-btn:active { transform: scale(.97); }
+  .mic-btn.stop { background: #ef4444; }
+  .mic-btn:disabled { background: #94a3b8; cursor: not-allowed; }
+  .status { font-size: 13px; color: #64748b; }
+  .status.live { color: #ef4444; font-weight: 600; }
+  .dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: #ef4444; display: inline-block;
+    animation: blink 1s infinite; margin-right: 4px;
+  }
+  @keyframes blink { 50% { opacity: .2; } }
+  .hint { font-size: 12px; color: #94a3b8; margin-top: 6px; }
+  .submit {
+    width: 100%;
+    margin-top: 26px;
+    border: none;
+    border-radius: 10px;
+    padding: 15px;
+    font-size: 16px;
+    font-weight: 700;
+    color: #fff;
+    background: #10b981;
+    cursor: pointer;
+    transition: background .2s, transform .1s;
+  }
+  .submit:hover { background: #059669; }
+  .submit:active { transform: scale(.99); }
+  .submit:disabled { background: #94a3b8; cursor: not-allowed; }
+  .error { color: #dc2626; font-size: 13px; margin-top: 8px; min-height: 18px; }
+  .unsupported { background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c;
+    padding: 12px; border-radius: 10px; font-size: 13px; margin-bottom: 16px; display: none; }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="topbar">
+    <a class="back" href="index.html">← Beranda</a>
+    <span class="badge" id="badgeKelas">Kelas</span>
+  </div>
+
+  <h1>Formulir Refleksi Semester</h1>
+  <p class="subtitle">Isi identitas, lalu tekan mikrofon untuk menyampaikan kesan &amp; saran</p>
+
+  <div class="unsupported" id="unsupported">
+    Browser Anda tidak mendukung fitur pengenal suara. Gunakan Google Chrome atau Microsoft Edge terbaru.
+  </div>
+
+  <form id="refleksiForm" novalidate>
+    <input type="hidden" id="kelas" name="kelas">
+
+    <label for="namaMurid">Nama Murid</label>
+    <input type="text" id="namaMurid" name="namaMurid" placeholder="Masukkan nama murid" required>
+
+    <label for="namaOrtu">Nama Orang Tua</label>
+    <input type="text" id="namaOrtu" name="namaOrtu" placeholder="Masukkan nama orang tua" required>
+
+    <label for="kesan">Kesan Pembelajaran selama 1 Semester</label>
+    <textarea id="kesan" name="kesan" placeholder="Hasil ucapan Anda akan tertulis otomatis di sini..." required></textarea>
+    <div class="mic-row">
+      <button type="button" class="mic-btn" id="micKesan">
+        <span id="micIconKesan">🎤</span> <span id="micLabelKesan">Mulai Bicara</span>
+      </button>
+      <span class="status" id="statusKesan">Mikrofon nonaktif</span>
+    </div>
+    <p class="hint">Suara Anda direkam **dan** ditulis otomatis. Tekan Stop untuk berhenti.</p>
+
+    <label for="saran">Kritik dan Saran selama 1 Semester</label>
+    <textarea id="saran" name="saran" placeholder="Hasil ucapan Anda akan tertulis otomatis di sini..." required></textarea>
+    <div class="mic-row">
+      <button type="button" class="mic-btn" id="micSaran">
+        <span id="micIconSaran">🎤</span> <span id="micLabelSaran">Mulai Bicara</span>
+      </button>
+      <span class="status" id="statusSaran">Mikrofon nonaktif</span>
+    </div>
+    <p class="hint">Suara Anda direkam **dan** ditulis otomatis. Tekan Stop untuk berhenti.</p>
+
+    <div class="error" id="errorMsg"></div>
+    <button type="submit" class="submit">Kirim</button>
+  </form>
+</div>
+
+<script>
+(function () {
+  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyksSR-JbMH0HMPrvCYFvnW4iBOwBo81QexU7re8taaZS1iW15L6OKfumth_6S7OkD-/exec';
+
+  const params = new URLSearchParams(location.search);
+  const kelas = (params.get('kelas') || '').toUpperCase();
+  document.getElementById('kelas').value = kelas;
+  document.getElementById('badgeKelas').textContent = kelas ? 'Kelas ' + kelas : 'Kelas ?';
+  document.title = 'Formulir Refleksi - ' + (kelas || '');
+  if (!kelas) {
+    document.getElementById('errorMsg').textContent = 'Kelas tidak ditemukan, silakan pilih dari beranda.';
+  }
+
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const supported = !!SpeechRecognition;
+  if (!supported) document.getElementById('unsupported').style.display = 'block';
+
+  const hasMediaRecorder = !!navigator.mediaDevices && !!navigator.mediaRecorder;
+
+  const fields = {
+    kesan: {
+      rec: null, base: '', listening: false,
+      mediaRec: null, chunks: [], audioBlob: null, audioUrl: null,
+      textarea: document.getElementById('kesan'),
+      btn: document.getElementById('micKesan'),
+      icon: document.getElementById('micIconKesan'),
+      label: document.getElementById('micLabelKesan'),
+      status: document.getElementById('statusKesan')
+    },
+    saran: {
+      rec: null, base: '', listening: false,
+      mediaRec: null, chunks: [], audioBlob: null, audioUrl: null,
+      textarea: document.getElementById('saran'),
+      btn: document.getElementById('micSaran'),
+      icon: document.getElementById('micIconSaran'),
+      label: document.getElementById('micLabelSaran'),
+      status: document.getElementById('statusSaran')
+    }
+  };
+
+  function stopAll() {
+    Object.keys(fields).forEach(k => {
+      if (fields[k].listening && fields[k].rec) fields[k].rec.stop();
+      if (fields[k].mediaRec && fields[k].mediaRec.state === 'recording') fields[k].mediaRec.stop();
+    });
+  }
+
+  function startAudio(key) {
+    const f = fields[key];
+    if (!hasMediaRecorder) return;
+    if (f.audioUrl) { URL.revokeObjectURL(f.audioUrl); f.audioUrl = null; }
+    f.audioBlob = null;
+    f.chunks = [];
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
+      const mime = MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : '';
+      f.mediaRec = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+      f.stream = stream;
+      f.mediaRec.ondataavailable = e => { if (e.data.size) f.chunks.push(e.data); };
+      f.mediaRec.onstop = () => {
+        if (f.chunks.length) {
+          f.audioBlob = new Blob(f.chunks, { type: f.mediaRec.mimeType || 'audio/webm' });
+          f.audioUrl = URL.createObjectURL(f.audioBlob);
+        }
+        if (f.stream) { f.stream.getTracks().forEach(t => t.stop()); f.stream = null; }
+      };
+      f.mediaRec.start();
+    }).catch(() => {
+      document.getElementById('errorMsg').textContent = 'Akses mikrofon untuk rekaman ditolak.';
+    });
+  }
+
+  function stopAudio(key) {
+    const f = fields[key];
+    if (f.mediaRec && f.mediaRec.state === 'recording') f.mediaRec.stop();
+  }
+
+  function makeRecorder(key) {
+    const f = fields[key];
+    const rec = new SpeechRecognition();
+    rec.lang = 'id-ID';
+    rec.continuous = true;
+    rec.interimResults = true;
+
+    rec.onstart = () => {
+      f.listening = true;
+      f.base = f.textarea.value.trim();
+      if (f.base) f.base += ' ';
+      f.textarea.classList.add('recording');
+      f.btn.classList.add('stop');
+      f.icon.textContent = '⏹';
+      f.label.textContent = 'Stop';
+      f.status.innerHTML = '<span class="dot"></span> Merekam & mendengarkan...';
+      f.status.classList.add('live');
+      document.getElementById('errorMsg').textContent = '';
+      startAudio(key);
+    };
+
+    rec.onresult = (e) => {
+      let interim = '';
+      let finalText = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const t = e.results[i][0].transcript;
+        if (e.results[i].isFinal) finalText += t;
+        else interim += t;
+      }
+      if (finalText) f.base += finalText.trim() + ' ';
+      f.textarea.value = (f.base + interim).replace(/\s+/g, ' ').trimStart();
+      f.textarea.scrollTop = f.textarea.scrollHeight;
+    };
+
+    rec.onerror = (e) => {
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+        document.getElementById('errorMsg').textContent = 'Akses mikrofon ditolak. Izinkan mikrofon di pengaturan browser.';
+        cleanup();
+      } else if (e.error === 'no-speech') {
+        f.status.textContent = 'Tidak ada suara terdeteksi, coba bicara lagi...';
+      } else if (e.error !== 'aborted') {
+        document.getElementById('errorMsg').textContent = 'Terjadi kesalahan: ' + e.error;
+        cleanup();
+      } else {
+        cleanup();
+      }
+    };
+
+    rec.onend = () => {
+      if (f.listening) cleanup();
+    };
+
+    function cleanup() {
+      f.listening = false;
+      stopAudio(key);
+      f.textarea.classList.remove('recording');
+      f.btn.classList.remove('stop');
+      f.icon.textContent = '🎤';
+      f.label.textContent = 'Mulai Bicara';
+      f.status.textContent = 'Mikrofon nonaktif (teks & rekaman tersimpan)';
+      f.status.classList.remove('live');
+    }
+
+    return rec;
+  }
+
+  Object.keys(fields).forEach(key => {
+    const f = fields[key];
+    if (supported) f.rec = makeRecorder(key);
+
+    f.btn.addEventListener('click', () => {
+      if (!supported) {
+        document.getElementById('errorMsg').textContent = 'Browser tidak mendukung fitur suara.';
+        return;
+      }
+      if (f.listening) {
+        f.rec.stop();
+      } else {
+        stopAll();
+        try {
+          f.rec.start();
+        } catch (err) {
+          document.getElementById('errorMsg').textContent = 'Gagal memulai mikrofon, coba lagi.';
+        }
+      }
+    });
+  });
+
+  function blobToBase64(blob) {
+    return new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => resolve(String(r.result).split(',')[1]);
+      r.onerror = reject;
+      r.readAsDataURL(blob);
+    });
+  }
+
+  document.getElementById('refleksiForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    stopAll();
+
+    const namaMurid = document.getElementById('namaMurid').value.trim();
+    const namaOrtu = document.getElementById('namaOrtu').value.trim();
+    const kesan = fields.kesan.textarea.value.trim();
+    const saran = fields.saran.textarea.value.trim();
+    const err = document.getElementById('errorMsg');
+
+    if (!kelas) { err.textContent = 'Kelas tidak valid, kembali ke beranda dan pilih kelas.'; return; }
+    if (!namaMurid) { err.textContent = 'Nama Murid wajib diisi.'; document.getElementById('namaMurid').focus(); return; }
+    if (!namaOrtu) { err.textContent = 'Nama Orang Tua wajib diisi.'; document.getElementById('namaOrtu').focus(); return; }
+    if (!kesan) { err.textContent = 'Kesan Pembelajaran belum diisi (bicara menggunakan mikrofon).'; fields.kesan.textarea.focus(); return; }
+    if (!saran) { err.textContent = 'Kritik dan Saran belum diisi (bicara menggunakan mikrofon).'; fields.saran.textarea.focus(); return; }
+
+    err.textContent = '';
+    const btn = this.querySelector('.submit');
+    btn.disabled = true;
+    btn.textContent = 'Mengirim...';
+
+    const data = { kelas, namaMurid, namaOrtu, kesan, saran, waktu: new Date().toISOString() };
+
+    const audios = [fields.kesan.audioBlob, fields.saran.audioBlob];
+    Promise.all(audios.map(b => (b && b.size ? blobToBase64(b) : Promise.resolve(null))))
+      .then(([a1, a2]) => {
+        if (a1) { data.audioKesan = a1; data.audioMime = fields.kesan.audioBlob.type; }
+        if (a2) { data.audioSaran = a2; if (!data.audioMime) data.audioMime = fields.saran.audioBlob.type; }
+        return fetch(SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify(data),
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' }
+        });
+      })
+      .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(res => {
+        if (res.status !== 'ok') throw new Error('Gagal');
+        alert('Terima kasih, ' + namaMurid + '! Refleksi Kelas ' + kelas + ' berhasil dikirim.');
+        this.reset();
+        document.getElementById('kelas').value = kelas;
+        fields.kesan.textarea.value = '';
+        fields.saran.textarea.value = '';
+        [fields.kesan, fields.saran].forEach(f => {
+          if (f.audioUrl) { URL.revokeObjectURL(f.audioUrl); f.audioUrl = null; }
+          f.audioBlob = null;
+        });
+      })
+      .catch(() => {
+        err.textContent = 'Gagal mengirim data. Periksa koneksi internet lalu coba lagi.';
+      })
+      .finally(() => {
+        btn.disabled = false;
+        btn.textContent = 'Kirim';
+      });
+  });
+})();
+</script>
+</body>
+</html>
