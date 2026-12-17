@@ -192,17 +192,19 @@
   function stopAll() {
     Object.keys(fields).forEach(k => {
       if (fields[k].listening && fields[k].rec) fields[k].rec.stop();
-      if (fields[k].mediaRec && fields[k].mediaRec.state === 'recording') fields[k].mediaRec.stop();
     });
   }
 
   function startAudio(key) {
     const f = fields[key];
-    if (!hasMediaRecorder) return;
+    if (!hasMediaRecorder) return Promise.resolve();
     if (f.audioUrl) { URL.revokeObjectURL(f.audioUrl); f.audioUrl = null; }
     f.audioBlob = null;
     f.chunks = [];
-    navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
+    f.wantRecord = true;
+    f.stopPromise = null;
+    f.startPromise = navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
+      if (!f.wantRecord) { stream.getTracks().forEach(t => t.stop()); return; }
       const mime = MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : '';
       f.mediaRec = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
       f.stream = stream;
@@ -218,11 +220,22 @@
     }).catch(() => {
       document.getElementById('errorMsg').textContent = 'Akses mikrofon untuk rekaman ditolak.';
     });
+    return f.startPromise;
   }
 
   function stopAudio(key) {
     const f = fields[key];
-    if (f.mediaRec && f.mediaRec.state === 'recording') f.mediaRec.stop();
+    f.wantRecord = false;
+    const waitStart = f.startPromise || Promise.resolve();
+    return waitStart.then(() => {
+      if (f.mediaRec && f.mediaRec.state === 'recording' && !f.stopPromise) {
+        f.stopPromise = new Promise(resolve => {
+          f.mediaRec.addEventListener('stop', () => resolve(), { once: true });
+          f.mediaRec.stop();
+        });
+      }
+      return f.stopPromise || Promise.resolve();
+    });
   }
 
   function makeRecorder(key) {
@@ -324,7 +337,6 @@
 
   document.getElementById('refleksiForm').addEventListener('submit', function (e) {
     e.preventDefault();
-    stopAll();
 
     const namaMurid = document.getElementById('namaMurid').value.trim();
     const namaOrtu = document.getElementById('namaOrtu').value.trim();
@@ -338,24 +350,33 @@
     if (!kesan) { err.textContent = 'Kesan Pembelajaran belum diisi (bicara menggunakan mikrofon).'; fields.kesan.textarea.focus(); return; }
     if (!saran) { err.textContent = 'Kritik dan Saran belum diisi (bicara menggunakan mikrofon).'; fields.saran.textarea.focus(); return; }
 
-    err.textContent = '';
+    stopAll();
     const btn = this.querySelector('.submit');
     btn.disabled = true;
-    btn.textContent = 'Mengirim...';
+    btn.textContent = 'Menyiapkan rekaman...';
 
-    const data = { kelas, namaMurid, namaOrtu, kesan, saran, waktu: new Date().toISOString() };
+    Promise.all([stopAudio('kesan'), stopAudio('saran')]).then(() => {
+      if (hasMediaRecorder && (!fields.kesan.audioBlob || !fields.saran.audioBlob)) {
+        throw new Error('audio');
+      }
 
-    const audios = [fields.kesan.audioBlob, fields.saran.audioBlob];
-    Promise.all(audios.map(b => (b && b.size ? blobToBase64(b) : Promise.resolve(null))))
-      .then(([a1, a2]) => {
-        if (a1) { data.audioKesan = a1; data.audioMime = fields.kesan.audioBlob.type; }
-        if (a2) { data.audioSaran = a2; if (!data.audioMime) data.audioMime = fields.saran.audioBlob.type; }
+      err.textContent = '';
+      btn.textContent = 'Mengirim...';
+
+      const data = { kelas, namaMurid, namaOrtu, kesan, saran, waktu: new Date().toISOString() };
+      const audios = [fields.kesan.audioBlob, fields.saran.audioBlob];
+
+      return Promise.all(audios.map(b => blobToBase64(b))).then(([a1, a2]) => {
+        data.audioKesan = a1;
+        data.audioSaran = a2;
+        data.audioMime = fields.kesan.audioBlob.type || 'audio/webm';
         return fetch(SCRIPT_URL, {
           method: 'POST',
           body: JSON.stringify(data),
           headers: { 'Content-Type': 'text/plain;charset=utf-8' }
         });
-      })
+      });
+    })
       .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(res => {
         if (res.status !== 'ok') throw new Error('Gagal');
@@ -367,10 +388,15 @@
         [fields.kesan, fields.saran].forEach(f => {
           if (f.audioUrl) { URL.revokeObjectURL(f.audioUrl); f.audioUrl = null; }
           f.audioBlob = null;
+          f.startPromise = null;
         });
       })
-      .catch(() => {
-        err.textContent = 'Gagal mengirim data. Periksa koneksi internet lalu coba lagi.';
+      .catch(ex => {
+        if (ex && ex.message === 'audio') {
+          err.textContent = 'Rekaman suara belum lengkap. Tekan mikrofon, ucapkan, lalu Stop pada setiap kolom sebelum Kirim.';
+        } else {
+          err.textContent = 'Gagal mengirim data. Periksa koneksi internet lalu coba lagi.';
+        }
       })
       .finally(() => {
         btn.disabled = false;
